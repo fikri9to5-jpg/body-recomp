@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Body Recomp Tracker · 8-Week Program</title>
+  
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              emerald: '#059669',
+              blue: '#2563EB',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom scrollbar for desktop */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Safe area for iPhone bottom nav */
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    /* Smooth fade animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
+
+  <!-- Custom Confirmation Modal (Replaces alert/confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-md w-full p-6 animate-fade-in">
+      <div class="flex items-start gap-3">
+        <div id="modal-icon" class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+        </div>
+        <div>
+          <h3 id="modal-title" class="text-base font-semibold text-slate-900">Konfirmasi</h3>
+          <p id="modal-message" class="text-sm text-slate-600 mt-1">Apakah Anda yakin?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 mt-6">
+        <button id="modal-cancel" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Batal</button>
+        <button id="modal-confirm" class="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Layout -->
+  <div class="flex min-h-screen">
+    
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200 z-30">
+      <div class="p-6 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-base font-bold text-slate-900 leading-tight">Body Recomp</h1>
+            <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider mt-0.5">8-Week Program</p>
+          </div>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto" id="desktop-nav">
+        <!-- Nav items injected by JS -->
+      </nav>
+
+      <div class="p-4 border-t border-slate-100">
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
+            <span>Penyimpanan Lokal</span>
+            <span class="inline-flex items-center gap-1 text-emerald-600">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">Data tersimpan aman di perangkat ini. Gunakan Backup JSON di menu History untuk pindah perangkat.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0 pb-20 lg:pb-8">
+      
+      <!-- Mobile Top Header -->
+      <header class="lg:hidden sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold text-slate-900 leading-none">Body Recomp Tracker</h1>
+            <p class="text-[11px] text-slate-500 mt-0.5">Personal Fitness Tracker · 8-Week</p>
+          </div>
+        </div>
+        <span id="mobile-header-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Dashboard</span>
+      </header>
+
+      <!-- Dynamic Page Container -->
+      <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+        <!-- Rendered by JS -->
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe">
+      <div class="grid grid-cols-6 h-16" id="mobile-nav">
+        <!-- Nav items injected by JS -->
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. PROGRAM DATA & CONFIGURATION
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'body_recomp_tracker_v1';
+
+    const PROGRAM = {
+      'upper-a': {
+        id: 'upper-a',
+        day: 'Senin',
+        name: 'Upper A',
+        focus: 'Dada dan punggung',
+        cardio: '10–15 menit setelah beban',
+        exercises: [
+          { id: 'machine-chest-press', name: 'Machine Chest Press', sets: 3, repMin: 8, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep' },
+          { id: 'lat-pulldown', name: 'Lat Pulldown', sets: 3, repMin: 8, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep' },
+          { id: 'incline-db-press', name: 'Incline Dumbbell Press', sets: 3, repMin: 8, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep' },
+          { id: 'seated-cable-row', name: 'Seated Cable Row', sets: 3, repMin: 10, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep' },
+          { id: 'lateral-raise', name: 'Lateral Raise', sets: 2, repMin: 12, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' },
+          { id: 'triceps-pushdown', name: 'Triceps Pushdown', sets: 2, repMin: 10, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' },
+          { id: 'db-biceps-curl', name: 'Dumbbell Biceps Curl', sets: 2, repMin: 10, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' }
+        ]
+      },
+      'lower-a': {
+        id: 'lower-a',
+        day: 'Selasa',
+        name: 'Lower A',
+        focus: 'Quadriceps dan glutes',
+        cardio: 'Opsional 10–15 menit ringan',
+        exercises: [
+          { id: 'leg-press', name: 'Leg Press', sets: 3, repMin: 8, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep' },
+          { id: 'goblet-squat', name: 'Goblet Squat', sets: 3, repMin: 10, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep', note: 'Minta trainer memeriksa teknik terlebih dahulu.' },
+          { id: 'leg-extension', name: 'Leg Extension', sets: 3, repMin: 10, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' },
+          { id: 'seated-leg-curl', name: 'Seated Leg Curl', sets: 3, repMin: 10, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' },
+          { id: 'standing-calf-raise', name: 'Standing Calf Raise', sets: 3, repMin: 12, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' },
+          { id: 'plank', name: 'Plank', sets: 2, repMin: 30, repMax: 45, type: 'Core', rir: '1–2', rest: '60–90 dtk', unit: 'detik' }
+        ]
+      },
+      'upper-b': {
+        id: 'upper-b',
+        day: 'Kamis',
+        name: 'Upper B',
+        focus: 'Bahu dan punggung',
+        cardio: '10–15 menit setelah beban',
+        exercises: [
+          { id: 'shoulder-press-machine', name: 'Shoulder Press Machine', sets: 3, repMin: 8, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep' },
+          { id: 'chest-supported-row', name: 'Chest-Supported Row', sets: 3, repMin: 8, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep' },
+          { id: 'incline-chest-press-machine', name: 'Incline Chest Press Machine', sets: 2, repMin: 10, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep' },
+          { id: 'neutral-grip-lat-pulldown', name: 'Neutral-Grip Lat Pulldown', sets: 3, repMin: 10, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep' },
+          { id: 'cable-lateral-raise', name: 'Cable Lateral Raise', sets: 2, repMin: 12, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' },
+          { id: 'face-pull', name: 'Face Pull', sets: 2, repMin: 12, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' },
+          { id: 'hammer-curl', name: 'Hammer Curl', sets: 2, repMin: 10, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' },
+          { id: 'overhead-triceps-ext', name: 'Overhead Triceps Extension', sets: 2, repMin: 10, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' }
+        ]
+      },
+      'lower-b': {
+        id: 'lower-b',
+        day: 'Jumat',
+        name: 'Lower B',
+        focus: 'Hamstring dan glutes',
+        cardio: 'Opsional 10–15 menit ringan',
+        exercises: [
+          { id: 'romanian-deadlift', name: 'Romanian Deadlift', sets: 3, repMin: 8, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep', note: 'Pelajari teknik terlebih dahulu dengan supervisi trainer. Jangan mengejar beban berat sebelum gerakannya benar.' },
+          { id: 'hip-thrust-machine', name: 'Hip Thrust Machine', sets: 3, repMin: 8, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep', note: 'Minta trainer memeriksa teknik terlebih dahulu.' },
+          { id: 'seated-leg-curl', name: 'Seated Leg Curl', sets: 3, repMin: 10, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' },
+          { id: 'leg-press-comfort', name: 'Leg Press (posisi kaki nyaman)', sets: 2, repMin: 10, repMax: 12, type: 'Utama', rir: '1–3', rest: '90–150 dtk', unit: 'rep' },
+          { id: 'hip-abduction', name: 'Hip Abduction Machine', sets: 2, repMin: 12, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' },
+          { id: 'seated-calf-raise', name: 'Seated Calf Raise', sets: 3, repMin: 12, repMax: 15, type: 'Isolasi', rir: '1–2', rest: '60–90 dtk', unit: 'rep' }
+        ]
+      }
+    };
+
+    const CARDIO_SCHEDULE = [
+      { day: 'Senin', info: '10–15 menit setelah beban', type: 'workout' },
+      { day: 'Selasa', info: 'Opsional 10–15 menit ringan', type: 'workout' },
+      { day: 'Rabu', info: '30–40 menit sedang (Incline 9, 3,5 km/jam)', type: 'cardio' },
+      { day: 'Kamis', info: '10–15 menit setelah beban', type: 'workout' },
+      { day: 'Jumat', info: 'Opsional 10–15 menit ringan', type: 'workout' },
+      { day: 'Sabtu', info: '30–40 menit sedang (Incline 9, 3,5 km/jam)', type: 'cardio' },
+      { day: 'Minggu', info: 'Istirahat penuh & pemulihan', type: 'rest' }
+    ];
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Dashboard', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>' },
+      { id: 'workout', label: 'Workout', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"/></svg>' },
+      { id: 'progress', label: 'Progress', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/></svg>' },
+      { id: 'metrics', label: 'Metrics', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.971zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.971z"/></svg>' },
+      { id: 'habits', label: 'Habits', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' },
+      { id: 'history', label: 'History', icon: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. STATE MANAGEMENT & STORAGE
+     * ============================================================================
+     */
+    const defaultData = () => ({
+      workouts: [],   // { id, date, splitId, cardioMin, notes, exercises: [{ id, name, unit, sets: [{ weight, reps, rir, done }] }] }
+      metrics: [],    // { id, date, weight, waist, note }
+      habits: {}      // keyed by 'YYYY-MM-DD': { calories, protein, fat, fiber, water, sleepHours, sleepQuality, bab, babNote }
+    });
+
+    let appData = loadData();
+    let currentTab = 'dashboard';
+    let workoutSubTab = 'logger'; // 'logger' | 'program'
+    let selectedSplitId = 'upper-a';
+    let workoutDraft = null;      // Holds active logger inputs
+    let historyFilter = 'all';
+    let selectedHabitDate = getTodayStr();
+    let selectedProgressExercise = '';
+
+    // Chart instances for cleanup
+    let bodyChartInstance = null;
+    let strengthChartInstance = null;
+
+    // Rest Timer State
+    let timerState = {
+      totalSeconds: 90,
+      remaining: 90,
+      running: false,
+      intervalId: null
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultData();
+        const parsed = JSON.parse(raw);
+        return {
+          workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
+          metrics: Array.isArray(parsed.metrics) ? parsed.metrics : [],
+          habits: parsed.habits && typeof parsed.habits === 'object' ? parsed.habits : {}
+        };
+      } catch (e) {
+        console.error('Gagal memuat data dari localStorage:', e);
+        return defaultData();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        console.error('Gagal menyimpan data:', e);
+        showToast('Gagal menyimpan ke penyimpanan lokal.', 'error');
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. UTILITY FUNCTIONS
+     * ============================================================================
+     */
+    function getTodayStr() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().split('T')[0];
+    }
+
+    function formatDateID(dateStr) {
+      if (!dateStr) return '—';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+    }
+
+    function getStartOfWeek(date = new Date()) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Monday start
+      d.setDate(diff);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+        ? 'bg-slate-800 text-white'
+        : 'bg-emerald-600 text-white';
+
+      toast.className = `${styles} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto animate-fade-in`;
+      toast.innerHTML = `
+        <span>${type === 'error' ? '⚠️' : type === 'info' ? 'ℹ️' : '✓'}</span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    let confirmCallback = null;
+    function showConfirmModal(title, message, confirmText, onConfirm, isDanger = true) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-message').textContent = message;
+      const btn = document.getElementById('modal-confirm');
+      btn.textContent = confirmText;
+      btn.className = isDanger
+        ? 'px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition'
+        : 'px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition';
+      
+      const icon = document.getElementById('modal-icon');
+      icon.className = isDanger
+        ? 'w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0'
+        : 'w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0';
+
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('modal-cancel').addEventListener('click', closeConfirmModal);
+    document.getElementById('modal-confirm').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    });
+
+    // Helper: Get all unique exercises from PROGRAM
+    function getAllProgramExercises() {
+      const map = new Map();
+      Object.values(PROGRAM).forEach(split => {
+        split.exercises.forEach(ex => {
+          if (!map.has(ex.id)) map.set(ex.id, ex);
+        });
+      });
+      return Array.from(map.values());
+    }
+
+    // Helper: Get last logged performance for an exercise
+    function getLastExerciseLog(exerciseId) {
+      const sorted = [...appData.workouts].sort((a, b) => b.date.localeCompare(a.date));
+      for (const w of sorted) {
+        const found = w.exercises.find(e => e.id === exerciseId && e.sets && e.sets.length > 0);
+        if (found) {
+          return { date: w.date, splitId: w.splitId, exercise: found };
+        }
+      }
+      return null;
+    }
+
+    // Helper: Check Double Progression status
+    function evaluateDoubleProgression(exerciseId, repMax) {
+      const last = getLastExerciseLog(exerciseId);
+      if (!last) return { status: 'none', text: 'Belum ada data', ready: false };
+      const validSets = last.exercise.sets.filter(s => Number(s.reps) > 0);
+      if (validSets.length === 0) return { status: 'none', text: 'Belum ada data', ready: false };
+      
+      const allReachedMax = validSets.every(s => Number(s.reps) >= repMax);
+      const repsList = validSets.map(s => s.reps).join(', ');
+      const maxWeight = Math.max(...validSets.map(s => Number(s.weight) || 0));
+
+      return {
+        status: allReachedMax ? 'upgrade' : 'maintain',
+        ready: allReachedMax,
+        text: allReachedMax ? 'Naikkan beban sedikit' : 'Pertahankan & tambah rep',
+        lastWeight: maxWeight,
+        repsList,
+        date: last.date
+      };
+    }
+
+    /**
+     * ============================================================================
+     * 4. NAVIGATION & RENDERING CORE
+     * ============================================================================
+     */
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = currentTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+            active
+              ? 'bg-emerald-50 text-emerald-700 font-semibold'
+              : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+          }">
+            <span class="${active ? 'text-emerald-600' : 'text-slate-400'}">${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = currentTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex flex-col items-center justify-center gap-1 transition ${
+            active ? 'text-emerald-600 font-semibold' : 'text-slate-400 hover:text-slate-600'
+          }">
+            ${item.icon}
+            <span class="text-[10px] leading-none">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeItem = NAV_ITEMS.find(i => i.id === currentTab);
+      const badge = document.getElementById('mobile-header-badge');
+      if (badge && activeItem) badge.textContent = activeItem.label;
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      renderNavigation();
+      renderCurrentPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openWorkoutForSplit(splitId) {
+      selectedSplitId = splitId;
+      workoutSubTab = 'logger';
+      initWorkoutDraft(splitId);
+      switchTab('workout');
+    }
+
+    function renderCurrentPage() {
+      const container = document.getElementById('app-content');
+      if (currentTab === 'dashboard') renderDashboard(container);
+      else if (currentTab === 'workout') renderWorkout(container);
+      else if (currentTab === 'progress') renderProgress(container);
+      else if (currentTab === 'metrics') renderMetrics(container);
+      else if (currentTab === 'habits') renderHabits(container);
+      else if (currentTab === 'history') renderHistory(container);
+    }
+
+    /**
+     * ============================================================================
+     * 5. PAGE 1: DASHBOARD
+     * ============================================================================
+     */
+    function renderDashboard(container) {
+      const sortedMetrics = [...appData.metrics].sort((a, b) => b.date.localeCompare(a.date));
+      const latestMetric = sortedMetrics[0];
+      const latestWeight = latestMetric && latestMetric.weight ? `${latestMetric.weight} kg` : '— kg';
+      const latestWaist = latestMetric && latestMetric.waist ? `${latestMetric.waist} cm` : '— cm';
+
+      const totalSessions = appData.workouts.length;
+      const targetSessions = 32;
+      const progressPct = Math.min(100, Math.round((totalSessions / targetSessions) * 100));
+
+      // Weekly split status
+      const weekStart = getStartOfWeek();
+      const thisWeekWorkouts = appData.workouts.filter(w => {
+        const [y, m, d] = w.date.split('-').map(Number);
+        return new Date(y, m - 1, d) >= weekStart;
+      });
+      const completedSplitsThisWeek = new Set(thisWeekWorkouts.map(w => w.splitId));
+      const weeklyCompliance = Math.round((completedSplitsThisWeek.size / 4) * 100);
+
+      // Today's habits
+      const todayHabit = appData.habits[getTodayStr()] || {};
+      const isEmpty = appData.workouts.length === 0 && appData.metrics.length === 0;
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-fade-in">
+          <!-- Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Dashboard</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Personal Fitness Tracker · 8-Week Body Recomposition</p>
+            </div>
+            <div class="flex items-center gap-2">
+              ${isEmpty ? `
+                <button onclick="confirmLoadSampleData()" class="px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition">
+                  ✨ Muat Data Contoh
+                </button>
+              ` : ''}
+              <button onclick="switchTab('workout')" class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition flex items-center gap-2">
+                <span>+ Mulai Latihan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Primary Metric Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+              <p class="text-xs font-medium text-slate-500">Berat Badan Terkini</p>
+              <p class="text-2xl font-bold text-slate-900 mt-1.5">${latestWeight}</p>
+              <p class="text-xs text-slate-400 mt-1">${latestMetric ? formatShortDate(latestMetric.date) : 'Belum diinput'}</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+              <p class="text-xs font-medium text-slate-500">Lingkar Pinggang</p>
+              <p class="text-2xl font-bold text-slate-900 mt-1.5">${latestWaist}</p>
+              <p class="text-xs text-slate-400 mt-1">${latestMetric && latestMetric.waist ? 'Evaluasi tiap 2 minggu' : 'Belum diinput'}</p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-medium text-slate-500">Sesi Latihan</p>
+                <span class="text-xs font-semibold text-emerald-600">${progressPct}%</span>
+              </div>
+              <p class="text-2xl font-bold text-slate-900 mt-1.5">${totalSessions}<span class="text-base font-medium text-slate-400">/${targetSessions}</span></p>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2.5 overflow-hidden">
+                <div class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+              <p class="text-xs font-medium text-slate-500">Kepatuhan Minggu Ini</p>
+              <p class="text-2xl font-bold text-slate-900 mt-1.5">${weeklyCompliance}%</p>
+              <p class="text-xs text-slate-400 mt-1">${completedSplitsThisWeek.size} dari 4 sesi selesai</p>
+            </div>
+          </div>
+
+          <!-- Weekly Schedule & Today's Habits -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Jadwal Latihan Minggu Ini -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Jadwal Latihan Minggu Ini</h3>
+                  <p class="text-xs text-slate-500">4-Day Upper/Lower Split</p>
+                </div>
+                <button onclick="workoutSubTab='program'; switchTab('workout')" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Lihat Detail →</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${Object.values(PROGRAM).map(split => {
+                  const done = completedSplitsThisWeek.has(split.id);
+                  return `
+                    <div class="rounded-xl border ${done ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-slate-50/50'} p-4 flex flex-col justify-between gap-3">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">${split.day}</span>
+                          <h4 class="text-base font-bold text-slate-900">${split.name}</h4>
+                          <p class="text-xs text-slate-500 mt-0.5">${split.focus}</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200/70 text-slate-600'}">
+                          ${done ? '✓ Selesai' : 'Belum'}
+                        </span>
+                      </div>
+                      <button onclick="openWorkoutForSplit('${split.id}')" class="w-full py-2 px-3 rounded-lg text-xs font-semibold transition ${
+                        done
+                          ? 'bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                          : 'bg-slate-900 text-white hover:bg-slate-800'
+                      }">
+                        ${done ? 'Catat Lagi' : 'Buka Workout Logger'}
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Ringkasan Habit Hari Ini -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900">Habit Hari Ini</h3>
+                    <p class="text-xs text-slate-500">${formatShortDate(getTodayStr())}</p>
+                  </div>
+                  <button onclick="switchTab('habits')" class="text-xs font-semibold text-blue-600 hover:text-blue-700">Update →</button>
+                </div>
+                <div class="space-y-3">
+                  ${renderMiniHabitRow('Kalori', todayHabit.calories || 0, 2200, 'kkal')}
+                  ${renderMiniHabitRow('Protein', todayHabit.protein || 0, 140, 'g')}
+                  ${renderMiniHabitRow('Serat', todayHabit.fiber || 0, 28, 'g')}
+                  ${renderMiniHabitRow('Air Minum', todayHabit.water || 0, 2.5, 'L')}
+                  <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                    <span class="text-slate-600 font-medium">Tidur</span>
+                    <span class="font-semibold text-slate-900">${todayHabit.sleepHours ? todayHabit.sleepHours + ' jam' : 'Belum dicatat'}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-600 font-medium">BAB / Pencernaan</span>
+                    <span class="px-2 py-0.5 rounded-full font-semibold ${todayHabit.bab ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                      ${todayHabit.bab ? 'Sudah' : 'Belum'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cardio & Session Duration Guide -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="text-base font-bold text-slate-900 mb-3">Jadwal Kardio & Pemulihan</h3>
+              <div class="divide-y divide-slate-100">
+                ${CARDIO_SCHEDULE.map(c => `
+                  <div class="py-2 flex items-center justify-between text-xs sm:text-sm gap-2">
+                    <span class="font-semibold text-slate-700 w-16 shrink-0">${c.day}</span>
+                    <span class="text-slate-600 flex-1">${c.info}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase ${
+                      c.type === 'cardio' ? 'bg-blue-50 text-blue-700' : c.type === 'rest' ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700'
+                    }">${c.type === 'cardio' ? 'Kardio' : c.type === 'rest' ? 'Rest' : 'Beban'}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 mb-1">Panduan Durasi Sesi (45–60 Menit)</h3>
+                <p class="text-xs text-slate-500 mb-4">Gunakan prinsip RIR 1–3 untuk latihan utama dan RIR 1–2 untuk isolasi.</p>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <p class="text-xs text-slate-500">Pemanasan</p>
+                    <p class="text-sm font-bold text-slate-900 mt-0.5">5–7 menit</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <p class="text-xs text-slate-500">Latihan Utama</p>
+                    <p class="text-sm font-bold text-slate-900 mt-0.5">25–35 menit</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <p class="text-xs text-slate-500">Latihan Isolasi</p>
+                    <p class="text-sm font-bold text-slate-900 mt-0.5">10–15 menit</p>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <p class="text-xs text-slate-500">Pendinginan</p>
+                    <p class="text-sm font-bold text-slate-900 mt-0.5">2–3 menit</p>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200/70 text-xs text-amber-800">
+                <strong>Tip Minggu 1:</strong> Jika volume terasa berat, kurangi 1 set pada latihan aksesori/isolasi dan tambah bertahap saat pemulihan membaik.
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMiniHabitRow(label, value, target, unit) {
+      const pct = Math.min(100, Math.round((value / target) * 100));
+      return `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-slate-600">${label}</span>
+            <span class="font-semibold text-slate-900">${value} <span class="text-slate-400 font-normal">/ ${target} ${unit}</span></span>
+          </div>
+          <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+            <div class="bg-emerald-500 h-full rounded-full" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 6. PAGE 2: WORKOUT (LOGGER & PROGRAM)
+     * ============================================================================
+     */
+    function initWorkoutDraft(splitId) {
+      const split = PROGRAM[splitId];
+      workoutDraft = {
+        splitId,
+        date: getTodayStr(),
+        cardioMin: '',
+        notes: '',
+        exercises: split.exercises.map(ex => {
+          const last = getLastExerciseLog(ex.id);
+          const defaultSets = [];
+          for (let i = 0; i < ex.sets; i++) {
+            const prevSet = last && last.exercise.sets[i] ? last.exercise.sets[i] : null;
+            defaultSets.push({
+              weight: prevSet ? prevSet.weight : '',
+              reps: '',
+              rir: '',
+              done: false
+            });
+          }
+          return {
+            id: ex.id,
+            name: ex.name,
+            unit: ex.unit,
+            sets: defaultSets
+          };
+        })
+      };
+    }
+
+    function renderWorkout(container) {
+      if (!workoutDraft || workoutDraft.splitId !== selectedSplitId) {
+        initWorkoutDraft(selectedSplitId);
+      }
+
+      container.innerHTML = `
+        <div class="space-y-5 animate-fade-in">
+          <!-- Header & Sub-tabs -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Workout</h2>
+              <p class="text-sm text-slate-500">Catat performa beban & pantau Double Progression</p>
+            </div>
+            <div class="inline-flex bg-slate-200/70 p-1 rounded-xl self-start">
+              <button onclick="workoutSubTab='logger'; renderCurrentPage()" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition ${workoutSubTab === 'logger' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                Catat Latihan
+              </button>
+              <button onclick="workoutSubTab='program'; renderCurrentPage()" class="px-4 py-1.5 rounded-lg text-xs font-semibold transition ${workoutSubTab === 'program' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}">
+                Lihat Program
+              </button>
+            </div>
+          </div>
+
+          ${workoutSubTab === 'logger' ? renderWorkoutLoggerHTML() : renderProgramViewHTML()}
+        </div>
+      `;
+    }
+
+    function renderWorkoutLoggerHTML() {
+      const split = PROGRAM[selectedSplitId];
+      const mins = String(Math.floor(timerState.remaining / 60)).padStart(2, '0');
+      const secs = String(timerState.remaining % 60).padStart(2, '0');
+
+      return `
+        <!-- Session Selector & Rest Timer -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pilih Jadwal</label>
+                <select onchange="handleSplitChange(this.value)" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  ${Object.values(PROGRAM).map(s => `<option value="${s.id}" ${s.id === selectedSplitId ? 'selected' : ''}>${s.day} — ${s.name}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                <input type="date" value="${workoutDraft.date}" onchange="workoutDraft.date=this.value" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kardio (menit)</label>
+                <input type="number" min="0" placeholder="Mis. 15" value="${workoutDraft.cardioMin}" oninput="workoutDraft.cardioMin=this.value" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1 border-t border-slate-100">
+              <span><strong>Fokus:</strong> ${split.focus}</span>
+              <span><strong>Kardio:</strong> ${split.cardio}</span>
+            </div>
+          </div>
+
+          <!-- Integrated Rest Timer -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rest Timer</span>
+              <span id="timer-display" class="text-2xl font-bold font-mono ${timerState.remaining === 0 ? 'text-emerald-600' : 'text-slate-900'}">${mins}:${secs}</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 my-3">
+              ${[60, 90, 120, 150].map(sec => `
+                <button onclick="setTimer(${sec})" class="py-1.5 rounded-lg text-xs font-semibold border transition ${timerState.totalSeconds === sec ? 'bg-blue-50 border-blue-200 text-blue-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}">${sec}s</button>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="toggleTimer()" id="timer-toggle-btn" class="py-2 rounded-xl text-xs font-semibold text-white ${timerState.running ? 'bg-amber-500 hover:bg-amber-600' : 'bg-blue-600 hover:bg-blue-700'} transition">
+                ${timerState.running ? 'Pause' : 'Start'}
+              </button>
+              <button onclick="resetTimer()" class="py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercise Cards -->
+        <div class="space-y-4">
+          ${split.exercises.map((ex, exIdx) => {
+            const draftEx = workoutDraft.exercises[exIdx];
+            const dp = evaluateDoubleProgression(ex.id, ex.repMax);
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="text-base font-bold text-slate-900">${exIdx + 1}. ${ex.name}</h3>
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${ex.type === 'Utama' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}">${ex.type}</span>
+                      ${dp.ready ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-700">🚀 Siap naik beban!</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">
+                      Target: <strong>${ex.sets} × ${ex.repMin}–${ex.repMax} ${ex.unit}</strong> · RIR ${ex.rir} · Istirahat ${ex.rest}
+                    </p>
+                  </div>
+                  ${dp.status !== 'none' ? `
+                    <div class="text-xs bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-1.5 text-slate-600 shrink-0">
+                      <span class="text-slate-400">Terakhir (${formatShortDate(dp.date)}):</span>
+                      <strong class="text-slate-800 ml-1">${ex.unit === 'detik' ? '' : dp.lastWeight + ' kg · '}${dp.repsList} ${ex.unit}</strong>
+                    </div>
+                  ` : ''}
+                </div>
+
+                ${ex.note ? `
+                  <div class="mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200/70 text-xs text-amber-800">
+                    ⚠️ <strong>Catatan Teknik:</strong> ${ex.note}
+                  </div>
+                ` : ''}
+
+                <!-- Sets Table -->
+                <div class="space-y-2">
+                  <div class="grid grid-cols-12 gap-2 text-[11px] font-semibold text-slate-400 uppercase px-1">
+                    <div class="col-span-1 text-center">Set</div>
+                    <div class="col-span-4">${ex.unit === 'detik' ? 'Beban (Ops)' : 'Beban (kg)'}</div>
+                    <div class="col-span-3">${ex.unit === 'detik' ? 'Detik' : 'Rep'}</div>
+                    <div class="col-span-2">RIR</div>
+                    <div class="col-span-2 text-center">Aksi</div>
+                  </div>
+                  ${draftEx.sets.map((set, sIdx) => `
+                    <div class="grid grid-cols-12 gap-2 items-center ${set.done ? 'bg-emerald-50/60' : 'bg-slate-50/70'} p-1.5 rounded-xl border ${set.done ? 'border-emerald-200' : 'border-slate-100'}">
+                      <div class="col-span-1 text-center text-xs font-bold text-slate-500">${sIdx + 1}</div>
+                      <div class="col-span-4">
+                        <input type="number" step="0.5" min="0" placeholder="0" value="${set.weight}" oninput="updateDraftSet(${exIdx}, ${sIdx}, 'weight', this.value)" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      </div>
+                      <div class="col-span-3">
+                        <input type="number" min="0" placeholder="${ex.repMin}-${ex.repMax}" value="${set.reps}" oninput="updateDraftSet(${exIdx}, ${sIdx}, 'reps', this.value)" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      </div>
+                      <div class="col-span-2">
+                        <input type="number" min="0" max="5" placeholder="${ex.rir[0]}" value="${set.rir}" oninput="updateDraftSet(${exIdx}, ${sIdx}, 'rir', this.value)" class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                      </div>
+                      <div class="col-span-2 flex items-center justify-center gap-1.5">
+                        <button onclick="toggleDraftSetDone(${exIdx}, ${sIdx})" title="Tandai Selesai" class="w-8 h-8 rounded-lg flex items-center justify-center transition ${set.done ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200 text-slate-400 hover:text-emerald-600'}">
+                          ✓
+                        </button>
+                        ${draftEx.sets.length > 1 ? `
+                          <button onclick="removeDraftSet(${exIdx}, ${sIdx})" title="Hapus Set" class="w-7 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                            ✕
+                          </button>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <button onclick="addDraftSet(${exIdx})" class="mt-3 text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-blue-50 transition">
+                  + Tambah Set
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Notes & Save Button -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Catatan Sesi (Opsional)</label>
+            <textarea rows="2" placeholder="Misal: Energi bagus, tidur cukup, bahu terasa nyaman..." oninput="workoutDraft.notes=this.value" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">${workoutDraft.notes}</textarea>
+          </div>
+          <button onclick="saveWorkoutSession()" class="w-full py-3 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">
+            Simpan Sesi Latihan
+          </button>
+        </div>
+      `;
+    }
+
+    function renderProgramViewHTML() {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          ${Object.values(PROGRAM).map(split => `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">${split.day}</span>
+                    <h3 class="text-lg font-bold text-slate-900">${split.name}</h3>
+                    <p class="text-xs text-slate-500">${split.focus}</p>
+                  </div>
+                  <button onclick="openWorkoutForSplit('${split.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+                    Mulai
+                  </button>
+                </div>
+                <div class="divide-y divide-slate-100 border-t border-slate-100">
+                  ${split.exercises.map(ex => `
+                    <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                      <div>
+                        <p class="font-semibold text-slate-800">${ex.name}</p>
+                        <p class="text-[11px] text-slate-400">${ex.type} · RIR ${ex.rir} · Istirahat ${ex.rest}</p>
+                      </div>
+                      <span class="font-semibold text-slate-700 bg-slate-100 px-2 py-1 rounded-lg shrink-0">${ex.sets} × ${ex.repMin}–${ex.repMax} ${ex.unit === 'detik' ? 'dtk' : ''}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <p class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500"><strong>Kardio:</strong> ${split.cardio}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Logger interaction handlers
+    function handleSplitChange(splitId) {
+      selectedSplitId = splitId;
+      initWorkoutDraft(splitId);
+      renderCurrentPage();
+    }
+
+    function updateDraftSet(exIdx, sIdx, field, value) {
+      workoutDraft.exercises[exIdx].sets[sIdx][field] = value;
+    }
+
+    function toggleDraftSetDone(exIdx, sIdx) {
+      workoutDraft.exercises[exIdx].sets[sIdx].done = !workoutDraft.exercises[exIdx].sets[sIdx].done;
+      renderCurrentPage();
+    }
+
+    function addDraftSet(exIdx) {
+      const sets = workoutDraft.exercises[exIdx].sets;
+      const last = sets[sets.length - 1] || { weight: '', reps: '', rir: '', done: false };
+      sets.push({ weight: last.weight, reps: '', rir: '', done: false });
+      renderCurrentPage();
+    }
+
+    function removeDraftSet(exIdx, sIdx) {
+      workoutDraft.exercises[exIdx].sets.splice(sIdx, 1);
+      renderCurrentPage();
+    }
+
+    function saveWorkoutSession() {
+      // Filter sets that have reps filled
+      const cleanedExercises = workoutDraft.exercises.map(ex => ({
+        id: ex.id,
+        name: ex.name,
+        unit: ex.unit,
+        sets: ex.sets
+          .filter(s => s.reps !== '' && Number(s.reps) > 0)
+          .map(s => ({
+            weight: Number(s.weight) || 0,
+            reps: Number(s.reps) || 0,
+            rir: s.rir !== '' ? Number(s.rir) : null,
+            done: true
+          }))
+      })).filter(ex => ex.sets.length > 0);
+
+      if (cleanedExercises.length === 0) {
+        showToast('Isi minimal satu set repetisi sebelum menyimpan.', 'error');
+        return;
+      }
+
+      const newSession = {
+        id: 'w_' + Date.now(),
+        date: workoutDraft.date || getTodayStr(),
+        splitId: workoutDraft.splitId,
+        cardioMin: Number(workoutDraft.cardioMin) || 0,
+        notes: workoutDraft.notes.trim(),
+        exercises: cleanedExercises
+      };
+
+      appData.workouts.push(newSession);
+      saveData();
+      initWorkoutDraft(selectedSplitId);
+      showToast('Sesi latihan berhasil disimpan!');
+      switchTab('dashboard');
+    }
+
+    // Rest Timer Functions
+    function setTimer(seconds) {
+      pauseTimer();
+      timerState.totalSeconds = seconds;
+      timerState.remaining = seconds;
+      updateTimerDOM();
+      renderCurrentPage();
+    }
+
+    function toggleTimer() {
+      if (timerState.running) pauseTimer();
+      else startTimer();
+    }
+
+    function startTimer() {
+      if (timerState.remaining <= 0) timerState.remaining = timerState.totalSeconds;
+      timerState.running = true;
+      updateTimerDOM();
+      timerState.intervalId = setInterval(() => {
+        timerState.remaining--;
+        updateTimerDOM();
+        if (timerState.remaining <= 0) {
+          pauseTimer();
+          showToast('Waktu istirahat selesai! Lanjut set berikutnya.', 'info');
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      timerState.running = false;
+      if (timerState.intervalId) clearInterval(timerState.intervalId);
+      timerState.intervalId = null;
+      updateTimerDOM();
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerState.remaining = timerState.totalSeconds;
+      updateTimerDOM();
+    }
+
+    function updateTimerDOM() {
+      const display = document.getElementById('timer-display');
+      const btn = document.getElementById('timer-toggle-btn');
+      if (display) {
+        const mins = String(Math.floor(timerState.remaining / 60)).padStart(2, '0');
+        const secs = String(timerState.remaining % 60).padStart(2, '0');
+        display.textContent = `${mins}:${secs}`;
+      }
+      if (btn) {
+        btn.textContent = timerState.running ? 'Pause' : 'Start';
+        btn.className = `py-2 rounded-xl text-xs font-semibold text-white transition ${timerState.running ? 'bg-amber-500 hover:bg-amber-600' : 'bg-blue-600 hover:bg-blue-700'}`;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. PAGE 3: PROGRESS (CHARTS & DOUBLE PROGRESSION)
+     * ============================================================================
+     */
+    function renderProgress(container) {
+      const allExercises = getAllProgramExercises();
+      if (!selectedProgressExercise && allExercises.length > 0) {
+        selectedProgressExercise = allExercises[0].id;
+      }
+
+      const dpRows = allExercises.map(ex => {
+        const dp = evaluateDoubleProgression(ex.id, ex.repMax);
+        return { ...ex, dp };
+      }).filter(item => item.dp.status !== 'none');
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-fade-in">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Progress & Analytics</h2>
+            <p class="text-sm text-slate-500">Pantau tren berat badan, lingkar pinggang, dan kekuatan otot</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Chart 1: Body Metrics -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="text-base font-bold text-slate-900 mb-1">Tren Berat Badan & Lingkar Pinggang</h3>
+              <p class="text-xs text-slate-500 mb-4">Evaluasi keberhasilan body recomposition</p>
+              ${appData.metrics.length > 0
+                ? `<div class="h-64 relative"><canvas id="bodyChart"></canvas></div>`
+                : `<div class="h-64 flex flex-col items-center justify-center text-center bg-slate-50 rounded-xl border border-dashed border-slate-200 p-4">
+                     <p class="text-sm font-medium text-slate-600">Belum ada data Body Metrics</p>
+                     <button onclick="switchTab('metrics')" class="mt-2 text-xs font-semibold text-blue-600 hover:underline">Input Berat & Pinggang →</button>
+                   </div>`
+              }
+            </div>
+
+            <!-- Chart 2: Strength Progression -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">Perkembangan Kekuatan</h3>
+                  <p class="text-xs text-slate-500">Beban Maksimal (kg) & Total Volume</p>
+                </div>
+                <select onchange="selectedProgressExercise=this.value; renderStrengthChart()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  ${allExercises.map(ex => `<option value="${ex.id}" ${ex.id === selectedProgressExercise ? 'selected' : ''}>${ex.name}</option>`).join('')}
+                </select>
+              </div>
+              <div id="strength-chart-wrapper" class="h-64 relative">
+                <canvas id="strengthChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Double Progression Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Status Double Progression</h3>
+            <p class="text-xs text-slate-500 mb-4">Rekomendasi otomatis berdasarkan sesi terakhir setiap gerakan</p>
+            ${dpRows.length > 0 ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                      <th class="py-2.5 pr-4 font-semibold">Latihan</th>
+                      <th class="py-2.5 px-3 font-semibold">Target</th>
+                      <th class="py-2.5 px-3 font-semibold">Beban Terakhir</th>
+                      <th class="py-2.5 px-3 font-semibold">Rep Set Terakhir</th>
+                      <th class="py-2.5 pl-3 font-semibold">Rekomendasi</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${dpRows.map(r => `
+                      <tr>
+                        <td class="py-3 pr-4 font-semibold text-slate-900">${r.name}</td>
+                        <td class="py-3 px-3 text-xs text-slate-500">${r.sets} × ${r.repMin}–${r.repMax} ${r.unit}</td>
+                        <td class="py-3 px-3 font-medium text-slate-800">${r.unit === 'detik' ? 'BW' : r.dp.lastWeight + ' kg'}</td>
+                        <td class="py-3 px-3 text-slate-600">${r.dp.repsList}</td>
+                        <td class="py-3 pl-3">
+                          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
+                            r.dp.ready ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-50 text-blue-700'
+                          }">
+                            ${r.dp.ready ? '🚀 ' : '📈 '}${r.dp.text}
+                          </span>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `
+              <div class="py-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                <p class="text-sm text-slate-500">Belum ada sesi latihan yang dicatat. Mulai catat latihan untuk melihat rekomendasi Double Progression.</p>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      if (appData.metrics.length > 0) renderBodyChart();
+      renderStrengthChart();
+    }
+
+    function renderBodyChart() {
+      const ctx = document.getElementById('bodyChart');
+      if (!ctx) return;
+      if (bodyChartInstance) bodyChartInstance.destroy();
+
+      const sorted = [...appData.metrics].sort((a, b) => a.date.localeCompare(b.date));
+      bodyChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: sorted.map(m => formatShortDate(m.date)),
+          datasets: [
+            {
+              label: 'Berat Badan (kg)',
+              data: sorted.map(m => m.weight || null),
+              borderColor: '#059669',
+              backgroundColor: 'rgba(5, 150, 105, 0.1)',
+              tension: 0.3,
+              yAxisID: 'y',
+              spanGaps: true
+            },
+            {
+              label: 'Lingkar Pinggang (cm)',
+              data: sorted.map(m => m.waist || null),
+              borderColor: '#2563EB',
+              backgroundColor: 'rgba(37, 99, 235, 0.1)',
+              tension: 0.3,
+              yAxisID: 'y1',
+              spanGaps: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y: { type: 'linear', position: 'left', title: { display: true, text: 'kg', font: { size: 11 } } },
+            y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'cm', font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function renderStrengthChart() {
+      const wrapper = document.getElementById('strength-chart-wrapper');
+      if (!wrapper) return;
+      if (strengthChartInstance) strengthChartInstance.destroy();
+
+      const sessions = [...appData.workouts]
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map(w => {
+          const ex = w.exercises.find(e => e.id === selectedProgressExercise);
+          if (!ex || !ex.sets.length) return null;
+          const maxWeight = Math.max(...ex.sets.map(s => Number(s.weight) || 0));
+          const volume = ex.sets.reduce((sum, s) => sum + ((Number(s.weight) || 1) * (Number(s.reps) || 0)), 0);
+          return { date: w.date, maxWeight, volume };
+        })
+        .filter(Boolean);
+
+      if (sessions.length === 0) {
+        wrapper.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center bg-slate-50 rounded-xl border border-dashed border-slate-200 p-4">
+            <p class="text-sm font-medium text-slate-600">Belum ada data untuk gerakan ini</p>
+          </div>
+        `;
+        return;
+      }
+
+      wrapper.innerHTML = `<canvas id="strengthChart"></canvas>`;
+      const ctx = document.getElementById('strengthChart');
+      strengthChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: sessions.map(s => formatShortDate(s.date)),
+          datasets: [
+            {
+              type: 'line',
+              label: 'Beban Maks (kg)',
+              data: sessions.map(s => s.maxWeight),
+              borderColor: '#059669',
+              backgroundColor: '#059669',
+              tension: 0.3,
+              yAxisID: 'y'
+            },
+            {
+              type: 'bar',
+              label: 'Total Volume',
+              data: sessions.map(s => s.volume),
+              backgroundColor: 'rgba(37, 99, 235, 0.2)',
+              borderColor: '#2563EB',
+              borderWidth: 1,
+              borderRadius: 6,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y: { position: 'left', title: { display: true, text: 'kg', font: { size: 11 } } },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Volume', font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 8. PAGE 4: BODY METRICS
+     * ============================================================================
+     */
+    function renderMetrics(container) {
+      const sorted = [...appData.metrics].sort((a, b) => b.date.localeCompare(a.date));
+      
+      // Weekly average weight (last 7 days)
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+      const recentWeights = sorted.filter(m => m.weight && new Date(m.date) >= sevenDaysAgo).map(m => Number(m.weight));
+      const avgWeight = recentWeights.length ? (recentWeights.reduce((a, b) => a + b, 0) / recentWeights.length).toFixed(1) : '—';
+
+      // Changes (latest vs oldest)
+      const withWeight = sorted.filter(m => m.weight);
+      const weightDiff = withWeight.length >= 2 ? (withWeight[0].weight - withWeight[withWeight.length - 1].weight).toFixed(1) : null;
+
+      const withWaist = sorted.filter(m => m.waist);
+      const waistDiff = withWaist.length >= 2 ? (withWaist[0].waist - withWaist[withWaist.length - 1].waist).toFixed(1) : null;
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-fade-in">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Body Metrics</h2>
+            <p class="text-sm text-slate-500">Catat berat badan mingguan & lingkar pinggang tiap 2 minggu</p>
+          </div>
+
+          <!-- Stats -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <p class="text-xs font-medium text-slate-500">Rata-rata Berat (7 Hari)</p>
+              <p class="text-2xl font-bold text-slate-900 mt-1">${avgWeight} <span class="text-sm font-normal text-slate-400">kg</span></p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <p class="text-xs font-medium text-slate-500">Perubahan Berat Badan</p>
+              <p class="text-2xl font-bold ${weightDiff && weightDiff < 0 ? 'text-emerald-600' : 'text-slate-900'} mt-1">
+                ${weightDiff !== null ? (weightDiff > 0 ? '+' + weightDiff : weightDiff) + ' kg' : '—'}
+              </p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <p class="text-xs font-medium text-slate-500">Perubahan Lingkar Pinggang</p>
+              <p class="text-2xl font-bold ${waistDiff && waistDiff < 0 ? 'text-emerald-600' : 'text-slate-900'} mt-1">
+                ${waistDiff !== null ? (waistDiff > 0 ? '+' + waistDiff : waistDiff) + ' cm' : '—'}
+              </p>
+            </div>
+          </div>
+
+          <!-- Input Form -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="text-base font-bold text-slate-900 mb-4">Tambah Pengukuran</h3>
+            <form onsubmit="handleAddMetric(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                <input type="date" id="metric-date" value="${getTodayStr()}" required class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Berat Badan (kg)</label>
+                <input type="number" step="0.1" id="metric-weight" placeholder="Mis. 97.3" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Lingkar Pinggang (cm)</label>
+                <input type="number" step="0.1" id="metric-waist" placeholder="Mis. 98.0" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pemulihan / Catatan</label>
+                <input type="text" id="metric-note" placeholder="Tidur nyenyak, badan segar" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div class="sm:col-span-2 lg:col-span-4 flex justify-end mt-1">
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition">
+                  Simpan Pengukuran
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- History List -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="text-base font-bold text-slate-900 mb-4">Riwayat Pengukuran</h3>
+            ${sorted.length > 0 ? `
+              <div class="divide-y divide-slate-100">
+                ${sorted.map(m => `
+                  <div class="py-3 flex items-center justify-between gap-4">
+                    <div>
+                      <p class="text-sm font-semibold text-slate-900">${formatDateID(m.date)}</p>
+                      <div class="flex flex-wrap gap-3 text-xs text-slate-600 mt-1">
+                        <span>Berat: <strong>${m.weight ? m.weight + ' kg' : '—'}</strong></span>
+                        <span>Pinggang: <strong>${m.waist ? m.waist + ' cm' : '—'}</strong></span>
+                        ${m.note ? `<span class="text-slate-400">· ${m.note}</span>` : ''}
+                      </div>
+                    </div>
+                    <button onclick="deleteMetric('${m.id}')" class="text-xs font-medium text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition">Hapus</button>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-sm text-slate-500 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">Belum ada riwayat pengukuran.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleAddMetric(e) {
+      e.preventDefault();
+      const date = document.getElementById('metric-date').value;
+      const weight = parseFloat(document.getElementById('metric-weight').value) || null;
+      const waist = parseFloat(document.getElementById('metric-waist').value) || null;
+      const note = document.getElementById('metric-note').value.trim();
+
+      if (!weight && !waist) {
+        showToast('Isi minimal Berat Badan atau Lingkar Pinggang.', 'error');
+        return;
+      }
+
+      appData.metrics.push({ id: 'm_' + Date.now(), date, weight, waist, note });
+      saveData();
+      showToast('Data Body Metrics tersimpan!');
+      renderCurrentPage();
+    }
+
+    function deleteMetric(id) {
+      appData.metrics = appData.metrics.filter(m => m.id !== id);
+      saveData();
+      showToast('Pengukuran dihapus.', 'info');
+      renderCurrentPage();
+    }
+
+    /**
+     * ============================================================================
+     * 9. PAGE 5: HABITS (NUTRITION & RECOVERY)
+     * ============================================================================
+     */
+    function renderHabits(container) {
+      const h = appData.habits[selectedHabitDate] || {
+        calories: 0, protein: 0, fat: 0, fiber: 0, water: 0, sleepHours: '', sleepQuality: 4, bab: false, babNote: ''
+      };
+
+      // Build last 7 days recap
+      const last7Days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const offset = d.getTimezoneOffset() * 60000;
+        const str = new Date(d.getTime() - offset).toISOString().split('T')[0];
+        last7Days.push({ date: str, data: appData.habits[str] || {} });
+      }
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Habit & Nutrisi Harian</h2>
+              <p class="text-sm text-slate-500">Target: 2.100–2.300 kkal · 130–150g protein · 25–30g serat</p>
+            </div>
+            <input type="date" value="${selectedHabitDate}" onchange="selectedHabitDate=this.value; renderCurrentPage()" class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 self-start" />
+          </div>
+
+          <!-- Nutrition & Water Inputs -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${renderHabitCard('Kalori', 'calories', h.calories, 2100, 2300, 'kkal', 'Target 2.100–2.300 kkal')}
+            ${renderHabitCard('Protein', 'protein', h.protein, 130, 150, 'g', 'Target 130–150 g')}
+            ${renderHabitCard('Lemak', 'fat', h.fat, 60, 70, 'g', 'Target 60–70 g')}
+            ${renderHabitCard('Serat', 'fiber', h.fiber, 25, 30, 'g', 'Target 25–30 g (bantu pencernaan)')}
+          </div>
+
+          <!-- Water, Sleep, BAB -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Air Minum -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-center mb-2">
+                  <h3 class="text-sm font-bold text-slate-900">💧 Air Minum</h3>
+                  <span class="text-lg font-bold text-blue-600">${Number(h.water || 0).toFixed(2)} L</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-4">Sesuaikan kebutuhan & keringat</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="adjustWater(-0.25)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">-0,25 L</button>
+                <button onclick="adjustWater(0.25)" class="flex-1 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white transition">+0,25 L</button>
+              </div>
+            </div>
+
+            <!-- Tidur -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">🌙 Tidur & Pemulihan</h3>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs text-slate-500 mb-1">Durasi Tidur (jam)</label>
+                  <input type="number" step="0.5" min="0" max="16" value="${h.sleepHours || ''}" placeholder="Mis. 7.5" onchange="updateHabitField('sleepHours', this.value)" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-500 mb-1">Kualitas Tidur (1–5)</label>
+                  <div class="flex gap-1.5">
+                    ${[1,2,3,4,5].map(q => `
+                      <button onclick="updateHabitField('sleepQuality', ${q})" class="flex-1 py-1.5 rounded-lg text-xs font-bold border transition ${Number(h.sleepQuality) === q ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'}">${q}</button>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BAB / Pencernaan -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 mb-3">🌿 BAB / Pencernaan</h3>
+                <div class="grid grid-cols-2 gap-2 mb-3">
+                  <button onclick="updateHabitField('bab', true)" class="py-2 rounded-xl text-xs font-semibold border transition ${h.bab ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'}">✓ Sudah</button>
+                  <button onclick="updateHabitField('bab', false)" class="py-2 rounded-xl text-xs font-semibold border transition ${!h.bab ? 'bg-slate-800 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-600'}">Belum</button>
+                </div>
+              </div>
+              <input type="text" value="${h.babNote || ''}" placeholder="Catatan opsional..." onchange="updateHabitField('babNote', this.value)" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+
+          <!-- 7-Day Compliance Recap -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="text-base font-bold text-slate-900 mb-4">Rekap Habit 7 Hari Terakhir</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                    <th class="py-2 pr-3">Tanggal</th>
+                    <th class="py-2 px-2">Kalori</th>
+                    <th class="py-2 px-2">Protein</th>
+                    <th class="py-2 px-2">Serat</th>
+                    <th class="py-2 px-2">Air</th>
+                    <th class="py-2 px-2">Tidur</th>
+                    <th class="py-2 pl-2">BAB</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${last7Days.map(d => `
+                    <tr class="${d.date === selectedHabitDate ? 'bg-emerald-50/40 font-semibold' : ''}">
+                      <td class="py-2.5 pr-3 text-slate-800">${formatShortDate(d.date)}</td>
+                      <td class="py-2.5 px-2">${d.data.calories || '—'}</td>
+                      <td class="py-2.5 px-2">${d.data.protein ? d.data.protein + 'g' : '—'}</td>
+                      <td class="py-2.5 px-2">${d.data.fiber ? d.data.fiber + 'g' : '—'}</td>
+                      <td class="py-2.5 px-2">${d.data.water ? Number(d.data.water).toFixed(2) + 'L' : '—'}</td>
+                      <td class="py-2.5 px-2">${d.data.sleepHours ? d.data.sleepHours + 'j' : '—'}</td>
+                      <td class="py-2.5 pl-2">${d.data.bab ? '<span class="text-emerald-600 font-bold">✓</span>' : '<span class="text-slate-300">—</span>'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHabitCard(label, field, value, minTarget, maxTarget, unit, subtitle) {
+      const val = Number(value) || 0;
+      const pct = Math.min(100, Math.round((val / maxTarget) * 100));
+      const inRange = val >= minTarget && val <= maxTarget;
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">${label}</h3>
+              <p class="text-[11px] text-slate-500">${subtitle}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="number" min="0" value="${val || ''}" placeholder="0" onchange="updateHabitField('${field}', Number(this.value))" class="w-24 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-right text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <span class="text-xs font-medium text-slate-500">${unit}</span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mt-3">
+            <div class="${inRange ? 'bg-emerald-500' : 'bg-blue-500'} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateHabitField(field, value) {
+      if (!appData.habits[selectedHabitDate]) appData.habits[selectedHabitDate] = {};
+      appData.habits[selectedHabitDate][field] = value;
+      saveData();
+      renderCurrentPage();
+    }
+
+    function adjustWater(delta) {
+      if (!appData.habits[selectedHabitDate]) appData.habits[selectedHabitDate] = {};
+      const current = Number(appData.habits[selectedHabitDate].water) || 0;
+      appData.habits[selectedHabitDate].water = Math.max(0, Number((current + delta).toFixed(2)));
+      saveData();
+      renderCurrentPage();
+    }
+
+    /**
+     * ============================================================================
+     * 10. PAGE 6: HISTORY & BACKUP DATA
+     * ============================================================================
+     */
+    function renderHistory(container) {
+      const filtered = [...appData.workouts]
+        .filter(w => historyFilter === 'all' || w.splitId === historyFilter)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      container.innerHTML = `
+        <div class="space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Riwayat & Backup Data</h2>
+              <p class="text-sm text-slate-500">Arsip sesi latihan dan manajemen penyimpanan lokal</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${['all', 'upper-a', 'lower-a', 'upper-b', 'lower-b'].map(f => `
+                <button onclick="historyFilter='${f}'; renderCurrentPage()" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+                  historyFilter === f ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                }">
+                  ${f === 'all' ? 'Semua' : PROGRAM[f].name}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Workout List -->
+          <div class="space-y-3">
+            ${filtered.length > 0 ? filtered.map(w => {
+              const split = PROGRAM[w.splitId] || { name: w.splitId, focus: '' };
+              const totalSets = w.exercises.reduce((sum, e) => sum + e.sets.length, 0);
+              const totalVolume = w.exercises.reduce((sum, e) => sum + e.sets.reduce((sSum, s) => sSum + ((s.weight || 0) * (s.reps || 0)), 0), 0);
+
+              return `
+                <details class="group bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                  <summary class="p-4 sm:p-5 flex items-center justify-between cursor-pointer list-none hover:bg-slate-50/70 transition">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">
+                        ${split.name.split(' ')[0].slice(0,2).toUpperCase()}${split.name.split(' ')[1] || ''}
+                      </div>
+                      <div>
+                        <h3 class="text-sm font-bold text-slate-900">${split.name} · ${formatDateID(w.date)}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">${w.exercises.length} gerakan · ${totalSets} set · Volume ${totalVolume.toLocaleString('id-ID')} kg ${w.cardioMin ? `· Kardio ${w.cardioMin} mnt` : ''}</p>
+                      </div>
+                    </div>
+                    <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+                  </summary>
+                  <div class="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 space-y-3">
+                    ${w.notes ? `<p class="text-xs bg-slate-50 p-2.5 rounded-xl text-slate-600"><strong>Catatan:</strong> ${w.notes}</p>` : ''}
+                    <div class="space-y-2">
+                      ${w.exercises.map(ex => `
+                        <div class="text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-1.5 border-b border-slate-50 last:border-0">
+                          <span class="font-semibold text-slate-800">${ex.name}</span>
+                          <div class="flex flex-wrap gap-1.5">
+                            ${ex.sets.map((s, idx) => `
+                              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                                S${idx+1}: ${ex.unit === 'detik' ? s.reps + ' dtk' : s.weight + 'kg × ' + s.reps}${s.rir !== null ? ' (RIR ' + s.rir + ')' : ''}
+                              </span>
+                            `).join('')}
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                    <div class="flex justify-end pt-2">
+                      <button onclick="confirmDeleteWorkout('${w.id}')" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition">Hapus Sesi</button>
+                    </div>
+                  </div>
+                </details>
+              `;
+            }).join('') : `
+              <div class="bg-white rounded-2xl border border-dashed border-slate-200 p-8 text-center">
+                <p class="text-sm text-slate-500">Belum ada riwayat sesi latihan.</p>
+              </div>
+            `}
+          </div>
+
+          <!-- Local Data Management -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5">
+            <h3 class="text-base font-bold text-slate-900 mb-1">Manajemen Data Lokal</h3>
+            <p class="text-xs text-slate-500 mb-4">Export JSON untuk backup atau memindahkan data antara MacBook dan iPhone.</p>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="exportBackupJSON()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
+                ⬇ Export Backup (JSON)
+              </button>
+              <label class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition cursor-pointer">
+                ⬆ Import Backup (JSON)
+                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+              <button onclick="confirmLoadSampleData()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+                ✨ Muat Data Contoh
+              </button>
+              <button onclick="confirmResetAllData()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                🗑 Reset Semua Data
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function confirmDeleteWorkout(id) {
+      showConfirmModal('Hapus Sesi Latihan?', 'Data sesi ini akan dihapus permanen dari perangkat.', 'Hapus', () => {
+        appData.workouts = appData.workouts.filter(w => w.id !== id);
+        saveData();
+        showToast('Sesi latihan dihapus.', 'info');
+        renderCurrentPage();
+      });
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `body-recomp-backup-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON berhasil diunduh!');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Format tidak valid');
+          appData = {
+            workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
+            metrics: Array.isArray(parsed.metrics) ? parsed.metrics : [],
+            habits: parsed.habits && typeof parsed.habits === 'object' ? parsed.habits : {}
+          };
+          saveData();
+          showToast('Data backup berhasil dipulihkan!');
+          renderCurrentPage();
+        } catch (err) {
+          showToast('File JSON tidak valid.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetAllData() {
+      showConfirmModal(
+        'Reset Semua Data?',
+        'Seluruh riwayat latihan, body metrics, dan habits akan dihapus permanen. Pastikan Anda sudah Export Backup jika diperlukan.',
+        'Ya, Reset Semua',
+        () => {
+          appData = defaultData();
+          saveData();
+          initWorkoutDraft(selectedSplitId);
+          showToast('Semua data telah direset.', 'info');
+          renderCurrentPage();
+        }
+      );
+    }
+
+    function confirmLoadSampleData() {
+      showConfirmModal(
+        'Muat Data Contoh?',
+        'Ini akan mengisi aplikasi dengan contoh data latihan 2 minggu agar Anda bisa langsung melihat tampilan grafik dan Double Progression.',
+        'Muat Data Contoh',
+        () => {
+          const d = (daysAgo) => {
+            const dt = new Date();
+            dt.setDate(dt.getDate() - daysAgo);
+            const offset = dt.getTimezoneOffset() * 60000;
+            return new Date(dt.getTime() - offset).toISOString().split('T')[0];
+          };
+
+          appData = {
+            metrics: [
+              { id: 'm1', date: d(14), weight: 98.4, waist: 99.5, note: 'Baseline awal program' },
+              { id: 'm2', date: d(7), weight: 97.9, waist: 98.8, note: 'Pemulihan baik' },
+              { id: 'm3', date: d(0), weight: 97.3, waist: 98.0, note: 'Tidur lebih teratur' }
+            ],
+            workouts: [
+              {
+                id: 'w1', date: d(10), splitId: 'upper-a', cardioMin: 12, notes: 'Sesi awal adaptasi',
+                exercises: [
+                  { id: 'machine-chest-press', name: 'Machine Chest Press', unit: 'rep', sets: [{ weight: 40, reps: 10, rir: 2 }, { weight: 40, reps: 9, rir: 2 }, { weight: 40, reps: 8, rir: 1 }] },
+                  { id: 'lat-pulldown', name: 'Lat Pulldown', unit: 'rep', sets: [{ weight: 45, reps: 10, rir: 2 }, { weight: 45, reps: 10, rir: 2 }, { weight: 45, reps: 9, rir: 1 }] }
+                ]
+              },
+              {
+                id: 'w2', date: d(3), splitId: 'upper-a', cardioMin: 15, notes: 'Terasa lebih kuat',
+                exercises: [
+                  { id: 'machine-chest-press', name: 'Machine Chest Press', unit: 'rep', sets: [{ weight: 40, reps: 12, rir: 2 }, { weight: 40, reps: 12, rir: 1 }, { weight: 40, reps: 12, rir: 1 }] },
+                  { id: 'lat-pulldown', name: 'Lat Pulldown', unit: 'rep', sets: [{ weight: 45, reps: 11, rir: 2 }, { weight: 45, reps: 10, rir: 2 }, { weight: 45, reps: 10, rir: 1 }] }
+                ]
+              },
+              {
+                id: 'w3', date: d(2), splitId: 'lower-a', cardioMin: 10, notes: 'Teknik goblet squat sudah dicek trainer',
+                exercises: [
+                  { id: 'leg-press', name: 'Leg Press', unit: 'rep', sets: [{ weight: 100, reps: 10, rir: 2 }, { weight: 100, reps: 10, rir: 2 }, { weight: 100, reps: 10, rir: 2 }] },
+                  { id: 'plank', name: 'Plank', unit: 'detik', sets: [{ weight: 0, reps: 45, rir: 1 }, { weight: 0, reps: 45, rir: 1 }] }
+                ]
+              }
+            ],
+            habits: {
+              [d(2)]: { calories: 2210, protein: 142, fat: 64, fiber: 27, water: 2.5, sleepHours: 7.5, sleepQuality: 4, bab: true },
+              [d(1)]: { calories: 2180, protein: 138, fat: 62, fiber: 26, water: 2.75, sleepHours: 7, sleepQuality: 4, bab: true },
+              [d(0)]: { calories: 2150, protein: 145, fat: 65, fiber: 28, water: 2.25, sleepHours: 8, sleepQuality: 5, bab: true }
+            }
+          };
+          saveData();
+          initWorkoutDraft(selectedSplitId);
+          showToast('Data contoh berhasil dimuat!');
+          renderCurrentPage();
+        },
+        false
+      );
+    }
+
+    /**
+     * ============================================================================
+     * 11. INITIALIZATION
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNavigation();
+      renderCurrentPage();
+    });
+  </script>
+</body>
+</html>
