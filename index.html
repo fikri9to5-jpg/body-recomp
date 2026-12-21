@@ -93,6 +93,84 @@
     </div>
   </div>
 
+  <!-- GitHub Sync Settings Modal -->
+  <div id="gh-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-5 sm:p-6 my-8 animate-fade-in">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Sinkronisasi GitHub JSON</h3>
+            <p class="text-xs text-slate-500">Simpan & sinkronkan data otomatis antarperangkat</p>
+          </div>
+        </div>
+        <button onclick="closeGhModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition">✕</button>
+      </div>
+
+      <div class="space-y-3.5 mt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Username GitHub</label>
+            <input type="text" id="gh-owner" placeholder="Mis. ahmadfikri" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Repositori</label>
+            <input type="text" id="gh-repo" placeholder="Mis. workout-data" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Branch</label>
+            <input type="text" id="gh-branch" placeholder="main" value="main" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama File JSON</label>
+            <input type="text" id="gh-path" placeholder="data.json" value="data.json" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Personal Access Token (PAT)</label>
+          <div class="relative">
+            <input type="password" id="gh-token" placeholder="github_pat_..." class="w-full rounded-xl border border-slate-200 bg-slate-50 pl-3 pr-16 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <button type="button" onclick="togglePatVisibility()" id="gh-token-toggle" class="absolute right-2 top-1/2 -translate-y-1/2 px-2 py-1 text-[11px] font-semibold text-slate-500 hover:text-slate-800 rounded-lg">Lihat</button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Token hanya disimpan di perangkat ini (localStorage) dan tidak pernah ikut terunggah ke file JSON.</p>
+        </div>
+
+        <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/70 cursor-pointer">
+          <input type="checkbox" id="gh-autosync" checked class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+          <span class="text-xs text-slate-700 leading-relaxed">
+            <strong>Sinkronisasi otomatis</strong> — Tarik data terbaru saat aplikasi dibuka & kirim otomatis ke GitHub setiap kali ada perubahan.
+          </span>
+        </label>
+
+        <div id="gh-modal-status" class="hidden text-xs p-3 rounded-xl border"></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-5 pt-4 border-t border-slate-100 space-y-2.5">
+        <button onclick="saveAndTestGhSync()" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition shadow-xs">
+          Simpan & Tes Koneksi
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="pullFromGitHub(false)" class="py-2 px-3 rounded-xl text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition">
+            ⬇ Tarik dari GitHub (Pull)
+          </button>
+          <button onclick="pushToGitHub(false)" class="py-2 px-3 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition">
+            ⬆ Kirim ke GitHub (Push)
+          </button>
+        </div>
+        <button onclick="disconnectGhSync()" class="w-full py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+          Putuskan Koneksi GitHub
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Main App Layout -->
   <div class="flex min-h-screen">
     
@@ -117,12 +195,15 @@
       <div class="p-4 border-t border-slate-100">
         <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
           <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
-            <span>Penyimpanan Lokal</span>
-            <span class="inline-flex items-center gap-1 text-emerald-600">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Aktif
+            <span>Status Data</span>
+            <span id="sidebar-sync-badge" class="inline-flex items-center gap-1 text-slate-500 font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Lokal
             </span>
           </div>
-          <p class="text-[11px] text-slate-500 leading-relaxed">Data tersimpan aman di perangkat ini. Gunakan Backup JSON di menu History untuk pindah perangkat.</p>
+          <p class="text-[11px] text-slate-500 leading-relaxed mb-2.5">Hubungkan repositori GitHub agar data otomatis sinkron di MacBook & iPhone.</p>
+          <button onclick="openGhModal()" class="w-full py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">
+            ⚙ Pengaturan GitHub Sync
+          </button>
         </div>
       </div>
     </aside>
@@ -130,18 +211,28 @@
     <!-- Main Content Area -->
     <div class="flex-1 lg:pl-64 flex flex-col min-w-0 pb-20 lg:pb-8">
       
-      <!-- Mobile Top Header -->
-      <header class="lg:hidden sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
+      <!-- Top Header Bar (Desktop & Mobile) -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 lg:hidden">
           <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
           </div>
           <div>
-            <h1 class="text-sm font-bold text-slate-900 leading-none">Body Recomp Tracker</h1>
-            <p class="text-[11px] text-slate-500 mt-0.5">Personal Fitness Tracker · 8-Week</p>
+            <h1 class="text-sm font-bold text-slate-900 leading-none">Body Recomp</h1>
+            <p id="mobile-header-badge" class="text-[11px] text-slate-500 mt-0.5">Dashboard</p>
           </div>
         </div>
-        <span id="mobile-header-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Dashboard</span>
+        <div class="hidden lg:flex items-center gap-2 text-xs text-slate-500">
+          <span class="font-semibold text-slate-700">Personal Fitness Tracker</span>
+          <span>·</span>
+          <span>4-Day Upper/Lower Split</span>
+        </div>
+
+        <!-- Clickable Sync Status Pill -->
+        <button onclick="openGhModal()" id="sync-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200/70">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span>Lokal</span>
+        </button>
       </header>
 
       <!-- Dynamic Page Container -->
@@ -167,7 +258,7 @@
      * ============================================================================
      */
     const STORAGE_KEY = 'body_recomp_tracker_v1';
-
+    const GH_CONFIG_KEY = 'brt_gh_config';
     const PROGRAM = {
       'upper-a': {
         id: 'upper-a',
@@ -259,12 +350,28 @@
      * ============================================================================
      */
     const defaultData = () => ({
+      updatedAt: new Date(0).toISOString(),
       workouts: [],   // { id, date, splitId, cardioMin, notes, exercises: [{ id, name, unit, sets: [{ weight, reps, rir, done }] }] }
       metrics: [],    // { id, date, weight, waist, note }
       habits: {}      // keyed by 'YYYY-MM-DD': { calories, protein, fat, fiber, water, sleepHours, sleepQuality, bab, babNote }
     });
 
+    const defaultGhConfig = () => ({
+      enabled: false,
+      owner: '',
+      repo: '',
+      branch: 'main',
+      path: 'data.json',
+      token: '',
+      autoSync: true,
+      sha: null
+    });
+
     let appData = loadData();
+    let ghConfig = loadGhConfig();
+    let syncState = ghConfig.enabled ? 'synced' : 'local'; // 'local' | 'synced' | 'syncing' | 'error'
+    let syncDebounceTimer = null;
+
     let currentTab = 'dashboard';
     let workoutSubTab = 'logger'; // 'logger' | 'program'
     let selectedSplitId = 'upper-a';
@@ -291,6 +398,7 @@
         if (!raw) return defaultData();
         const parsed = JSON.parse(raw);
         return {
+          updatedAt: parsed.updatedAt || new Date(0).toISOString(),
           workouts: Array.isArray(parsed.workouts) ? parsed.workouts : [],
           metrics: Array.isArray(parsed.metrics) ? parsed.metrics : [],
           habits: parsed.habits && typeof parsed.habits === 'object' ? parsed.habits : {}
@@ -298,6 +406,325 @@
       } catch (e) {
         console.error('Gagal memuat data dari localStorage:', e);
         return defaultData();
+      }
+    }
+
+    function saveData(triggerSync = true) {
+      try {
+        if (triggerSync) {
+          appData.updatedAt = new Date().toISOString();
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        if (triggerSync && ghConfig.enabled && ghConfig.autoSync) {
+          scheduleAutoPush();
+        }
+      } catch (e) {
+        console.error('Gagal menyimpan data:', e);
+        showToast('Gagal menyimpan ke penyimpanan lokal.', 'error');
+      }
+    }
+
+    function loadGhConfig() {
+      try {
+        const raw = localStorage.getItem(GH_CONFIG_KEY);
+        if (!raw) return defaultGhConfig();
+        return { ...defaultGhConfig(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultGhConfig();
+      }
+    }
+
+    function saveGhConfig() {
+      try {
+        localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(ghConfig));
+      } catch (e) {
+        console.error('Gagal menyimpan konfigurasi GitHub:', e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 2B. GITHUB JSON SYNC (REST API + UTF-8 SAFE BASE64)
+     * ============================================================================
+     */
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      bytes.forEach(b => binary += String.fromCharCode(b));
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(base64) {
+      const clean = base64.replace(/\s/g, '');
+      const binary = atob(clean);
+      const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function updateSyncStatusUI(status, customMessage = '') {
+      syncState = status;
+      const pill = document.getElementById('sync-status-pill');
+      const sidebarBadge = document.getElementById('sidebar-sync-badge');
+
+      const configMap = {
+        local: {
+          pillClass: 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200/70',
+          dotClass: 'bg-slate-400',
+          text: 'Lokal'
+        },
+        synced: {
+          pillClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100/70',
+          dotClass: 'bg-emerald-500',
+          text: 'Tersinkronisasi ✓'
+        },
+        syncing: {
+          pillClass: 'bg-blue-50 text-blue-700 border-blue-200',
+          dotClass: 'bg-blue-500 animate-pulse',
+          text: 'Menyinkronkan...'
+        },
+        error: {
+          pillClass: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100/70',
+          dotClass: 'bg-rose-500',
+          text: 'Gagal Sync'
+        }
+      };
+
+      const cfg = configMap[status] || configMap.local;
+      if (pill) {
+        pill.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${cfg.pillClass}`;
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full ${cfg.dotClass}"></span><span>${cfg.text}</span>`;
+      }
+      if (sidebarBadge) {
+        sidebarBadge.className = `inline-flex items-center gap-1 font-semibold ${status === 'synced' ? 'text-emerald-600' : status === 'error' ? 'text-rose-600' : status === 'syncing' ? 'text-blue-600' : 'text-slate-500'}`;
+        sidebarBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${cfg.dotClass}"></span> ${cfg.text}`;
+      }
+
+      if (customMessage) {
+        const modalStatus = document.getElementById('gh-modal-status');
+        if (modalStatus) {
+          modalStatus.classList.remove('hidden');
+          modalStatus.className = `text-xs p-3 rounded-xl border ${
+            status === 'error'
+              ? 'bg-rose-50 border-rose-200 text-rose-700'
+              : status === 'synced'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+              : 'bg-blue-50 border-blue-200 text-blue-700'
+          }`;
+          modalStatus.textContent = customMessage;
+        }
+      }
+    }
+
+    function openGhModal() {
+      document.getElementById('gh-owner').value = ghConfig.owner || '';
+      document.getElementById('gh-repo').value = ghConfig.repo || '';
+      document.getElementById('gh-branch').value = ghConfig.branch || 'main';
+      document.getElementById('gh-path').value = ghConfig.path || 'data.json';
+      document.getElementById('gh-token').value = ghConfig.token || '';
+      document.getElementById('gh-autosync').checked = ghConfig.autoSync !== false;
+      document.getElementById('gh-modal-status').classList.add('hidden');
+
+      const modal = document.getElementById('gh-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeGhModal() {
+      const modal = document.getElementById('gh-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function togglePatVisibility() {
+      const input = document.getElementById('gh-token');
+      const btn = document.getElementById('gh-token-toggle');
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Sembunyi';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Lihat';
+      }
+    }
+
+    function readGhFormIntoConfig() {
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const branch = document.getElementById('gh-branch').value.trim() || 'main';
+      const path = document.getElementById('gh-path').value.trim() || 'data.json';
+      const token = document.getElementById('gh-token').value.trim();
+      const autoSync = document.getElementById('gh-autosync').checked;
+
+      if (!owner || !repo || !token) {
+        updateSyncStatusUI('error', 'Mohon isi Username GitHub, Nama Repositori, dan Personal Access Token.');
+        return false;
+      }
+
+      ghConfig = { ...ghConfig, enabled: true, owner, repo, branch, path, token, autoSync };
+      saveGhConfig();
+      return true;
+    }
+
+    async function saveAndTestGhSync() {
+      if (!readGhFormIntoConfig()) return;
+      await pullFromGitHub(false, true);
+    }
+
+    function scheduleAutoPush() {
+      if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+      updateSyncStatusUI('syncing');
+      syncDebounceTimer = setTimeout(() => {
+        pushToGitHub(true);
+      }, 1200);
+    }
+
+    async function pullFromGitHub(isAuto = false, isTest = false) {
+      if (!ghConfig.enabled || !ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
+        if (!isAuto) showToast('Konfigurasi GitHub belum lengkap.', 'error');
+        return;
+      }
+
+      updateSyncStatusUI('syncing', isTest ? 'Menghubungkan ke GitHub...' : '');
+      const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}?ref=${encodeURIComponent(ghConfig.branch)}&t=${Date.now()}`;
+
+      try {
+        const res = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+
+        if (res.status === 404) {
+          ghConfig.sha = null;
+          saveGhConfig();
+          updateSyncStatusUI('synced', `Koneksi berhasil! File "${ghConfig.path}" belum ada di repo. Klik "Kirim ke GitHub (Push)" untuk membuat file awal.`);
+          if (!isAuto) showToast(`File ${ghConfig.path} belum ada. Siap untuk Push awal.`, 'info');
+          return;
+        }
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}: Periksa Username, Repo, atau izin Token (Contents Read & Write).`);
+        }
+
+        const fileData = await res.json();
+        ghConfig.sha = fileData.sha;
+        saveGhConfig();
+
+        const decoded = base64ToUtf8(fileData.content || '');
+        const remoteData = JSON.parse(decoded);
+
+        const remoteTime = new Date(remoteData.updatedAt || 0).getTime();
+        const localTime = new Date(appData.updatedAt || 0).getTime();
+
+        if (isAuto && localTime > remoteTime && (appData.workouts.length > 0 || appData.metrics.length > 0)) {
+          // Local has newer unsynced changes -> push to GitHub instead of overwriting
+          await pushToGitHub(true);
+          return;
+        }
+
+        appData = {
+          updatedAt: remoteData.updatedAt || new Date().toISOString(),
+          workouts: Array.isArray(remoteData.workouts) ? remoteData.workouts : [],
+          metrics: Array.isArray(remoteData.metrics) ? remoteData.metrics : [],
+          habits: remoteData.habits && typeof remoteData.habits === 'object' ? remoteData.habits : {}
+        };
+        saveData(false);
+        initWorkoutDraft(selectedSplitId);
+        renderCurrentPage();
+
+        updateSyncStatusUI('synced', `Berhasil menarik data terbaru dari ${ghConfig.owner}/${ghConfig.repo}/${ghConfig.path}.`);
+        if (!isAuto) showToast('Data berhasil ditarik dari GitHub!');
+      } catch (err) {
+        console.error('GitHub Pull Error:', err);
+        updateSyncStatusUI('error', `Gagal terhubung: ${err.message}`);
+        if (!isAuto) showToast('Gagal menarik data dari GitHub.', 'error');
+      }
+    }
+
+    async function pushToGitHub(isAuto = false) {
+      if (!ghConfig.enabled || !ghConfig.owner || !ghConfig.repo || !ghConfig.token) {
+        if (!isAuto) showToast('Konfigurasi GitHub belum lengkap.', 'error');
+        return;
+      }
+
+      updateSyncStatusUI('syncing', !isAuto ? 'Mengirim data ke GitHub...' : '');
+      const baseUrl = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${ghConfig.path}`;
+
+      try {
+        // 1. Fetch latest SHA first to avoid 409 conflict
+        let currentSha = null;
+        const headRes = await fetch(`${baseUrl}?ref=${encodeURIComponent(ghConfig.branch)}&t=${Date.now()}`, {
+          headers: {
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (headRes.ok) {
+          const headJson = await headRes.json();
+          currentSha = headJson.sha;
+        } else if (headRes.status !== 404) {
+          throw new Error(`HTTP ${headRes.status}: Tidak bisa mengakses repositori.`);
+        }
+
+        // 2. Prepare clean payload (NEVER include GitHub credentials)
+        const payload = {
+          updatedAt: appData.updatedAt || new Date().toISOString(),
+          workouts: appData.workouts,
+          metrics: appData.metrics,
+          habits: appData.habits
+        };
+
+        const body = {
+          message: `Update workout data - ${new Date().toLocaleString('id-ID')}`,
+          content: utf8ToBase64(JSON.stringify(payload, null, 2)),
+          branch: ghConfig.branch
+        };
+        if (currentSha) body.sha = currentSha;
+
+        const putRes = await fetch(baseUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          throw new Error(`HTTP ${putRes.status}: Pastikan Token memiliki izin Contents (Read and Write).`);
+        }
+
+        const putJson = await putRes.json();
+        ghConfig.sha = putJson.content ? putJson.content.sha : currentSha;
+        saveGhConfig();
+
+        updateSyncStatusUI('synced', `Data berhasil dikirim ke ${ghConfig.owner}/${ghConfig.repo}/${ghConfig.path}.`);
+        if (!isAuto) showToast('Data berhasil dikirim ke GitHub!');
+      } catch (err) {
+        console.error('GitHub Push Error:', err);
+        updateSyncStatusUI('error', `Gagal mengirim data: ${err.message}`);
+        if (!isAuto) showToast('Gagal mengirim data ke GitHub.', 'error');
+      }
+    }
+
+    function disconnectGhSync() {
+      ghConfig = defaultGhConfig();
+      saveGhConfig();
+      updateSyncStatusUI('local');
+      closeGhModal();
+      showToast('Koneksi GitHub diputus. Aplikasi kembali ke mode Lokal.', 'info');
+    }
+
+    function initAutoSyncOnStartup() {
+      if (ghConfig.enabled) {
+        updateSyncStatusUI('synced');
+        if (ghConfig.autoSync) {
+          pullFromGitHub(true);
+        }
+      } else {
+        updateSyncStatusUI('local');
       }
     }
 
@@ -1026,6 +1453,26 @@
     }
 
     // Rest Timer Functions
+    function playTimerBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {
+        // Ignore audio errors if blocked by browser autoplay policy
+      }
+    }
+
     function setTimer(seconds) {
       pauseTimer();
       timerState.totalSeconds = seconds;
@@ -1048,6 +1495,7 @@
         updateTimerDOM();
         if (timerState.remaining <= 0) {
           pauseTimer();
+          playTimerBeep();
           showToast('Waktu istirahat selesai! Lanjut set berikutnya.', 'info');
         }
       }, 1000);
@@ -1658,9 +2106,12 @@
 
           <!-- Local Data Management -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5">
-            <h3 class="text-base font-bold text-slate-900 mb-1">Manajemen Data Lokal</h3>
-            <p class="text-xs text-slate-500 mb-4">Export JSON untuk backup atau memindahkan data antara MacBook dan iPhone.</p>
+            <h3 class="text-base font-bold text-slate-900 mb-1">Manajemen Data & Sinkronisasi</h3>
+            <p class="text-xs text-slate-500 mb-4">Hubungkan ke GitHub untuk sinkronisasi otomatis, atau gunakan Export/Import JSON secara manual.</p>
             <div class="flex flex-wrap gap-2.5">
+              <button onclick="openGhModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+                ☁ Pengaturan GitHub Sync
+              </button>
               <button onclick="exportBackupJSON()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">
                 ⬇ Export Backup (JSON)
               </button>
@@ -1803,6 +2254,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderNavigation();
       renderCurrentPage();
+      initAutoSyncOnStartup();
     });
   </script>
 </body>
